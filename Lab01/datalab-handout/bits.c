@@ -318,7 +318,33 @@ int howManyBits(int x) {
  *   Rating: 4
  */
 unsigned floatScale2(unsigned uf) {
-  return 2;
+  unsigned result;
+  // Get different parts
+  unsigned sign = uf & 0x80000000;
+  unsigned exp = uf & 0x7F800000;
+  unsigned frac = uf & 0x007FFFFF;
+  // if NaN
+  if (exp == 0x7F800000){
+    return uf;
+  }
+  // Denormalized number
+  else if (exp == 0){
+    frac = frac << 1;
+    result = sign + exp + frac;
+  }
+  // Normalized number
+  else{
+    // In some cases return inf
+    if (exp == 0x7F000000){
+      exp = 0x7F800000;
+      frac = 0;
+    }
+    else{
+      exp = exp + 0x00800000;
+    }
+    result = sign + exp + frac;
+  }
+  return result;
 }
 /* 
  * floatFloat2Int - Return bit-level equivalent of expression (int) f
