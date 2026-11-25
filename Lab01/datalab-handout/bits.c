@@ -359,7 +359,32 @@ unsigned floatScale2(unsigned uf) {
  *   Rating: 4
  */
 int floatFloat2Int(unsigned uf) {
-  return 2;
+  // Get different parts
+  unsigned sign = uf & 0x80000000;
+  unsigned exp = uf & 0x7F800000;
+  unsigned frac = uf & 0x007FFFFF;
+  // Get true frac and exp
+  unsigned trueFrac = frac + 0x00800000;
+  signed trueExp = (exp >> 23) - 127;
+  // Get the new int result(max 31 bits)
+  unsigned unsignedResult = 0;
+  // for denormalized number and small numbers
+  if(trueExp < 0){
+    return 0;
+  }
+  else if(trueExp > 30){
+    return 0x80000000;
+  }
+  else if(trueExp >= 23){
+    unsignedResult = trueFrac << (trueExp - 23);
+  }
+  else if (trueExp < 23){
+    unsignedResult = trueFrac >> (23 - trueExp);
+  }
+  // Add sign
+  if(sign == 0x80000000){
+    unsignedResult = ~unsignedResult + 1;
+  }
 }
 /* 
  * floatPower2 - Return bit-level equivalent of the expression 2.0^x
@@ -375,5 +400,21 @@ int floatFloat2Int(unsigned uf) {
  *   Rating: 4
  */
 unsigned floatPower2(int x) {
-    return 2;
+  // x should be in the range [-149, 127]
+  if(x < -149){
+    return 0;
+  }
+  else if (x > 127){
+    return 0x7F800000;
+  }
+  else{
+    // Denormalized number [-149, -127]
+    if(x <= -127){
+      return 1 << (x + 149);
+    }
+    // Normalized number
+    else{
+      return (x + 127) << 23;
+    }
+  }
 }
