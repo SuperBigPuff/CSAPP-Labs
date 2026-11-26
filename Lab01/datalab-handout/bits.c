@@ -385,6 +385,7 @@ int floatFloat2Int(unsigned uf) {
   if(sign == 0x80000000){
     unsignedResult = ~unsignedResult + 1;
   }
+  return unsignedResult;
 }
 /* 
  * floatPower2 - Return bit-level equivalent of the expression 2.0^x
